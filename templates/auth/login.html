@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h3 class="fw-bold mb-3 text-center"><i class="bi bi-box-arrow-in-right text-success me-2"></i>{{ t('login_title') }}</h3>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.username.label(class="form-label") }}
+          {{ form.username(class="form-control", placeholder=t('ph_username')) }}
+          {% for err in form.username.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.password.label(class="form-label") }}
+          {{ form.password(class="form-control", placeholder=t('ph_password')) }}
+          {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-agri w-100") }}
+      </form>
+      <div class="text-center mt-3 small">
+        {{ t('new_farmer_prompt') }} <a href="{{ url_for('auth.register') }}">{{ t('create_account') }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

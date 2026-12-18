@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t('schedules_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('schedules_title') }}</h3>
+<div class="card p-3">
+  {% if schedules %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr><th>{{ t('col_field') }}</th><th>{{ t('col_crop') }}</th><th>{{ t('col_date') }}</th><th>{{ t('col_time_window') }}</th><th>{{ t('col_est_water') }}</th><th>{{ t('col_status') }}</th><th>{{ t('col_reason') }}</th><th>{{ t('col_actions') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for s in schedules %}
+        <tr>
+          <td class="fw-semibold">{{ s.field.name }}</td>
+          <td>{{ s.field.crop.name if s.field.crop else 'N/A' }}</td>
+          <td>{{ s.recommended_date }}</td>
+          <td>{{ s.time_window }}</td>
+          <td>{{ "{:,.0f}".format(s.estimated_water_liters) }}</td>
+          <td>
+            <span class="badge {% if s.status == 'Completed' %}bg-success{% elif s.status == 'Cancelled' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+              {{ t(s.status) }}
+            </span>
+          </td>
+          <td class="small text-muted" style="max-width: 260px;">
+            {{ t_exp(s.reason) }}
+          </td>
+          <td>
+            {% if s.status in ['Scheduled', 'Delayed'] %}
+            <form method="POST" action="{{ url_for('farmer.complete_schedule', schedule_id=s.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn btn-sm btn-success">{{ t('btn_complete') }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('farmer.cancel_schedule', schedule_id=s.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn btn-sm btn-outline-danger">{{ t('btn_cancel') }}</button>
+            </form>
+            {% else %}
+              <span class="text-muted small">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted mb-0">No irrigation schedules yet. Run the AI Irrigation Agent to generate one.</p>
+  {% endif %}
+</div>
+{% endblock %}

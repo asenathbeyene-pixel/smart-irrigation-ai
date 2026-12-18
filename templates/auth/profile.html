@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t('profile_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-person-gear text-success me-2"></i>{{ t('profile_title') }}</h4>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label">{{ t('lbl_username') }}</label>
+          <input type="text" class="form-control" value="{{ current_user.username }}" disabled />
+        </div>
+        <div class="mb-3">
+          {{ form.email.label(class="form-label") }}
+          {{ form.email(class="form-control") }}
+        </div>
+        {% if farmer %}
+        <div class="mb-3">
+          {{ form.full_name.label(class="form-label") }}
+          {{ form.full_name(class="form-control") }}
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">{{ form.phone.label(class="form-label") }}{{ form.phone(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.region.label(class="form-label") }}{{ form.region(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.experience_years.label(class="form-label") }}{{ form.experience_years(class="form-control") }}</div>
+        </div>
+        {% endif %}
+        {{ form.submit(class="btn btn-agri") }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

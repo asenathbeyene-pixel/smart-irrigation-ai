@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_soil_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">{{ t('admin_soil_title') }}</h3>
+    <small class="text-muted">{{ t('admin_soil_subtitle') }}</small>
+  </div>
+  <span class="badge bg-secondary">{{ t('read_only') }}</span>
+</div>
+
+<div class="card p-3">
+  {% if pagination.items %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>{{ t('col_farmer') }}</th>
+          <th>{{ t('col_field') }}</th>
+          <th>{{ t('col_moisture_pct') }}</th>
+          <th>{{ t('col_soil_temp_c') }}</th>
+          <th>{{ t('col_ph_level') }}</th>
+          <th>{{ t('col_recorded_date') }}</th>
+          <th>{{ t('col_notes') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in pagination.items %}
+        <tr>
+          <td class="fw-semibold">{{ r.field.farmer.full_name }}</td>
+          <td>{{ r.field.name }}</td>
+          <td>{{ r.moisture_percent }}%</td>
+          <td>{{ r.soil_temperature_c if r.soil_temperature_c is not none else '-' }}</td>
+          <td>{{ r.ph_level if r.ph_level is not none else '-' }}</td>
+          <td>{{ r.recorded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="small text-muted">{{ r.notes or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <nav aria-label="Soil readings pagination" class="mt-3">
+    <ul class="pagination pagination-sm justify-content-end mb-0">
+      <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('admin.soil_readings', page=pagination.prev_num) }}">Previous</a>
+      </li>
+      {% for p in pagination.iter_pages() %}
+        {% if p %}
+          <li class="page-item {% if p == pagination.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.soil_readings', page=p) }}">{{ p }}</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">...</span></li>
+        {% endif %}
+      {% endfor %}
+      <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('admin.soil_readings', page=pagination.next_num) }}">Next</a>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+  {% else %}
+    <p class="text-muted mb-0">No soil moisture records found.</p>
+  {% endif %}
+</div>
+{% endblock %}

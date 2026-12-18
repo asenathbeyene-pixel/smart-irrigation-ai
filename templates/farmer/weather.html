@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ t('weather_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('weather_title') }}</h3>
+<div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <i class="bi bi-info-circle me-1 text-success"></i>
+    {{ t('weather_manual_notice') }}
+  </div>
+  {% if has_fields %}
+  <form method="POST" action="{{ url_for('farmer.fetch_live_weather_route') }}" class="d-flex align-items-center gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <select name="field_id" class="form-select form-select-sm" style="width: auto;">
+      {% for f in fields %}
+      <option value="{{ f.id }}">{{ f.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-agri">
+      <i class="bi bi-cloud-download me-1"></i>Fetch Live Weather (Debre Tabor)
+    </button>
+  </form>
+  {% endif %}
+</div>
+{% if not has_fields %}
+  <div class="alert alert-warning">Please <a href="{{ url_for('farmer.fields') }}">{{ t('menu_fields') }}</a></div>
+{% else %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('log_weather_data') }}</h5>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">{{ form.field_id.label(class="form-label") }}{{ form.field_id(class="form-select") }}</div>
+        <div class="mb-2">{{ form.temperature_c.label(class="form-label") }}{{ form.temperature_c(class="form-control") }}</div>
+        <div class="mb-2">{{ form.humidity_percent.label(class="form-label") }}{{ form.humidity_percent(class="form-control") }}</div>
+        <div class="mb-2">{{ form.rainfall_mm.label(class="form-label") }}{{ form.rainfall_mm(class="form-control") }}</div>
+        <div class="mb-2">{{ form.forecast_summary.label(class="form-label") }}{{ form.forecast_summary(class="form-select") }}</div>
+        <div class="mb-3">{{ form.observation_date.label(class="form-label") }}{{ form.observation_date(class="form-control", type="date") }}</div>
+        {{ form.submit(class="btn btn-agri w-100") }}
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('weather_history') }}</h5>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>{{ t('col_field') }}</th><th>{{ t('col_date') }}</th><th>{{ t('col_temp_c') }}</th><th>{{ t('col_humidity_pct') }}</th><th>{{ t('col_rain_mm') }}</th><th>{{ t('col_forecast') }}</th></tr></thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td>{{ r.field.name }}</td>
+              <td>{{ r.observation_date }}</td>
+              <td>{{ r.temperature_c }}</td>
+              <td>{{ r.humidity_percent }}</td>
+              <td>{{ r.rainfall_mm }}</td>
+              <td><span class="badge bg-secondary">{{ r.forecast_summary }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

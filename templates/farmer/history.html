@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('history_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('history_title') }}</h3>
+<div class="card p-3">
+  {% if history %}
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>{{ t('col_field') }}</th><th>{{ t('col_date') }}</th><th>{{ t('col_water_l') }}</th><th>{{ t('col_duration_min') }}</th><th>{{ t('col_method') }}</th><th>{{ t('col_notes') }}</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td class="fw-semibold">{{ h.field.name }}</td>
+          <td>{{ h.irrigation_date }}</td>
+          <td>{{ "{:,.0f}".format(h.water_used_liters) }}</td>
+          <td>{{ h.duration_minutes }}</td>
+          <td>{{ h.method }}</td>
+          <td>{{ h.notes or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted mb-0">No completed irrigation records yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

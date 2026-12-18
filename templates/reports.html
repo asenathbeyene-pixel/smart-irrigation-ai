@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ t('reports_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">{{ t('reports_title') }}</h3>
+  <div class="btn-group">
+    <a href="{{ url_for('reports.export_csv', report_type='fields') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>{{ t('btn_fields_csv') }}</a>
+    <a href="{{ url_for('reports.export_csv', report_type='schedules') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>{{ t('btn_schedules_csv') }}</a>
+    <a href="{{ url_for('reports.export_csv', report_type='history') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>{{ t('btn_history_csv') }}</a>
+    <a href="{{ url_for('reports.export_csv', report_type='predictions') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>{{ t('btn_predictions_csv') }}</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3"><div class="small text-muted">{{ t('stat_fields') }}</div><div class="fs-4 fw-bold">{{ fields|length }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="small text-muted">{{ t('stat_schedules') }}</div><div class="fs-4 fw-bold">{{ schedules|length }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="small text-muted">{{ t('stat_completed_irrigations') }}</div><div class="fs-4 fw-bold">{{ history|length }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="small text-muted">{{ t('stat_total_water') }}</div><div class="fs-4 fw-bold">{{ "{:,.0f}".format(total_water) }} L</div></div></div>
+</div>
+
+<div class="card p-3">
+  <h5 class="fw-bold mb-3">{{ t('recent_ai_summary') }}</h5>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>{{ t('col_field') }}</th><th>{{ t('col_moisture_pct') }}</th><th>{{ t('col_status') }}</th><th>{{ t('col_water_l') }}</th><th>{{ t('col_reason') }}</th></tr></thead>
+      <tbody>
+        {% for p in predictions[:15] %}
+        <tr>
+          <td>{{ p.field.name }}</td>
+          <td>{{ p.soil_moisture }}%</td>
+          <td class="fw-semibold">{{ p.agent_decision }}</td>
+          <td>{{ "{:,.0f}".format(p.estimated_water_liters) }}</td>
+          <td class="small text-muted">{{ t_exp(p.explanation) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

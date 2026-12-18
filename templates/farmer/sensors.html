@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}{{ t('sim_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="alert alert-warning fw-bold d-flex align-items-center mb-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+  <span>{{ t('sim_banner') }}</span>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">{{ t('sim_title') }}</h3>
+    <small class="text-muted">{{ t('sim_subtitle') }}</small>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span id="simStatusBadge" class="badge bg-secondary fs-6">{{ t('sim_status_stopped') }}</span>
+    <button id="btnStartSim" class="btn btn-agri" {% if not fields %}disabled{% endif %}>
+      <i class="bi bi-play-fill me-1"></i>{{ t('sim_start') }}
+    </button>
+    <button id="btnStopSim" class="btn btn-outline-danger" disabled>
+      <i class="bi bi-stop-fill me-1"></i>{{ t('sim_stop') }}
+    </button>
+    <button id="btnRefreshSim" class="btn btn-outline-primary" {% if not fields %}disabled{% endif %}>
+      <i class="bi bi-arrow-clockwise me-1"></i>{{ t('sim_refresh') }}
+    </button>
+  </div>
+</div>
+
+{% if not fields %}
+  <div class="alert alert-info">Please <a href="{{ url_for('farmer.fields') }}">add a field</a> first to run sensor simulation.</div>
+{% else %}
+<div class="row g-3 mb-3 align-items-end">
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">{{ t('sim_select_field') }}</label>
+    <select id="fieldSelector" class="form-select" onchange="window.location='{{ url_for('farmer.sensors') }}?field_id=' + this.value;">
+      {% for f in fields %}
+      <option value="{{ f.id }}" {% if f.id == selected_field_id %}selected{% endif %}>{{ f.name }} ({{ f.crop.name if f.crop else 'No Crop' }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-8">
+    <div class="alert alert-secondary mb-0 py-2">
+      <i class="bi bi-cpu me-1"></i><strong>AI Status:</strong> {{ t('model_not_ready') }}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="small text-muted">{{ t('sim_soil_moisture') }}</div>
+      <div id="valMoisture" class="fs-3 fw-bold text-success">{{ latest.soil_moisture_percent ~ '%' if latest else 'N/A' }}</div>
+      <div class="small text-warning fw-semibold">SIMULATED</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="small text-muted">{{ t('sim_soil_temp') }}</div>
+      <div id="valSoilTemp" class="fs-3 fw-bold">{{ latest.soil_temperature_c ~ '°C' if latest else 'N/A' }}</div>
+      <div class="small text-warning fw-semibold">SIMULATED</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="small text-muted">{{ t('sim_air_temp') }}</div>
+      <div id="valAirTemp" class="fs-3 fw-bold">{{ latest.air_temperature_c ~ '°C' if latest else 'N/A' }}</div>
+      <div class="small text-warning fw-semibold">SIMULATED</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="small text-muted">{{ t('sim_air_humidity') }}</div>
+      <div id="valHumidity" class="fs-3 fw-bold">{{ latest.air_humidity_percent ~ '%' if latest else 'N/A' }}</div>
+      <div class="small text-muted">{{ t('sim_last_update') }}: <span id="valTime">{{ latest.recorded_at.strftime('%Y-%m-%d %H:%M:%S') if latest else '-' }}</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">{{ t('sim_history_chart') }}</h6>
+      <canvas id="simChart" height="150"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">{{ t('sim_history_table') }}</h6>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>{{ t('sim_soil_moisture') }}</th><th>{{ t('sim_soil_temp') }}</th><th>{{ t('sim_air_temp') }}</th><th>{{ t('sim_air_humidity') }}</th><th>{{ t('sim_last_update') }}</th></tr></thead>
+          <tbody id="simTableBody">
+            {% for r in readings %}
+            <tr>
+              <td class="fw-semibold">{{ r.soil_moisture_percent }}%</td>
+              <td>{{ r.soil_temperature_c }}°C</td>
+              <td>{{ r.air_temperature_c }}°C</td>
+              <td>{{ r.air_humidity_percent }}%</td>
+              <td class="small text-muted">{{ r.recorded_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if fields %}
+<script>
+  const csrfToken = "{{ csrf_token() }}";
+  const fieldId = {{ selected_field_id }};
+  let simTimer = null;
+
+  const chartLabels = [{% for r in readings|reverse %}"{{ r.recorded_at.strftime('%H:%M:%S') }}",{% endfor %}];
+  const chartData = [{% for r in readings|reverse %}{{ r.soil_moisture_percent }},{% endfor %}];
+
+  const simChart = new Chart(document.getElementById('simChart'), {
+    type: 'line',
+    data: {
+      labels: chartLabels,
+      datasets: [{
+        label: '{{ t("sim_soil_moisture") }} (%)',
+        data: chartData,
+        borderColor: '#1b6b3a',
+        backgroundColor: 'rgba(27,107,58,0.1)',
+        fill: true,
+        tension: 0.3
+      }]
+    }
+  });
+
+  async function generateReading() {
+    const res = await fetch("{{ url_for('farmer.generate_sensor_data') }}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrfToken
+      },
+      body: JSON.stringify({ field_id: fieldId })
+    });
+    if (!res.ok) return;
+    const d = await res.json();
+    document.getElementById('valMoisture').textContent = d.soil_moisture_percent + '%';
+    document.getElementById('valSoilTemp').textContent = d.soil_temperature_c + '°C';
+    document.getElementById('valAirTemp').textContent = d.air_temperature_c + '°C';
+    document.getElementById('valHumidity').textContent = d.air_humidity_percent + '%';
+    document.getElementById('valTime').textContent = d.recorded_at;
+
+    const tbody = document.getElementById('simTableBody');
+    const row = `<tr><td class="fw-semibold">${d.soil_moisture_percent}%</td><td>${d.soil_temperature_c}°C</td><td>${d.air_temperature_c}°C</td><td>${d.air_humidity_percent}%</td><td class="small text-muted">${d.recorded_at}</td></tr>`;
+    tbody.insertAdjacentHTML('afterbegin', row);
+
+    simChart.data.labels.push(d.recorded_at.split(' ')[1]);
+    simChart.data.datasets[0].data.push(d.soil_moisture_percent);
+    if (simChart.data.labels.length > 20) {
+      simChart.data.labels.shift();
+      simChart.data.datasets[0].data.shift();
+    }
+    simChart.update();
+  }
+
+  document.getElementById('btnRefreshSim').addEventListener('click', generateReading);
+
+  document.getElementById('btnStartSim').addEventListener('click', () => {
+    if (simTimer) return;
+    generateReading();
+    simTimer = setInterval(generateReading, 5000);
+    document.getElementById('simStatusBadge').className = 'badge bg-success fs-6';
+    document.getElementById('simStatusBadge').textContent = '{{ t("sim_status_running") }}';
+    document.getElementById('btnStartSim').disabled = true;
+    document.getElementById('btnStopSim').disabled = false;
+  });
+
+  document.getElementById('btnStopSim').addEventListener('click', () => {
+    clearInterval(simTimer);
+    simTimer = null;
+    document.getElementById('simStatusBadge').className = 'badge bg-secondary fs-6';
+    document.getElementById('simStatusBadge').textContent = '{{ t("sim_status_stopped") }}';
+    document.getElementById('btnStartSim').disabled = false;
+    document.getElementById('btnStopSim').disabled = true;
+  });
+</script>
+{% endif %}
+{% endblock %}

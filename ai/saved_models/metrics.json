@@ -1,0 +1,20 @@
+{
+  "dataset_type": "Synthetic Demonstration Dataset (Not for real-farm clinical/agronomic validation)",
+  "total_samples": 1200,
+  "train_samples": 960,
+  "test_samples": 240,
+  "accuracy": 0.9667,
+  "precision": 0.9714,
+  "recall": 0.9533,
+  "f1_score": 0.9623,
+  "confusion_matrix": [
+    [
+      130,
+      3
+    ],
+    [
+      5,
+      102
+    ]
+  ]
+}

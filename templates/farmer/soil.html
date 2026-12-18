@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ t('soil_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('soil_title') }}</h3>
+{% if not has_fields %}
+  <div class="alert alert-warning">Please <a href="{{ url_for('farmer.fields') }}">{{ t('menu_fields') }}</a></div>
+{% else %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('enter_soil_reading') }}</h5>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">
+          {{ form.field_id.label(class="form-label") }}{{ form.field_id(class="form-select") }}
+          {% for err in form.field_id.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-2">
+          {{ form.moisture_percent.label(class="form-label") }}{{ form.moisture_percent(class="form-control", placeholder="0 - 100") }}
+          {% for err in form.moisture_percent.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-2">
+          {{ form.soil_temperature_c.label(class="form-label") }}{{ form.soil_temperature_c(class="form-control") }}
+          {% for err in form.soil_temperature_c.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-2">
+          {{ form.ph_level.label(class="form-label") }}{{ form.ph_level(class="form-control") }}
+          {% for err in form.ph_level.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.notes.label(class="form-label") }}{{ form.notes(class="form-control") }}
+          {% for err in form.notes.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-agri w-100") }}
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-3 mb-4">
+      <h6 class="fw-bold mb-3">{{ t('soil_history_chart') }}</h6>
+      <canvas id="soilChart" height="120"></canvas>
+    </div>
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('recorded_readings') }}</h5>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>{{ t('col_field') }}</th><th>{{ t('col_moisture_pct') }}</th><th>{{ t('col_temp_c') }}</th><th>{{ t('col_ph') }}</th><th>{{ t('col_recorded_at') }}</th></tr></thead>
+          <tbody>
+            {% for r in readings %}
+            <tr>
+              <td>{{ r.field.name }}</td>
+              <td class="fw-semibold">{{ r.moisture_percent }}%</td>
+              <td>{{ r.soil_temperature_c or '-' }}</td>
+              <td>{{ r.ph_level or '-' }}</td>
+              <td>{{ r.recorded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if has_fields %}
+<script>
+  new Chart(document.getElementById('soilChart'), {
+    type: 'line',
+    data: {
+      labels: {{ chart_labels|tojson }},
+      datasets: [{
+        label: 'Moisture (%)',
+        data: {{ chart_values|tojson }},
+        borderColor: '#1b6b3a',
+        backgroundColor: 'rgba(27,107,58,0.1)',
+        fill: true
+      }]
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

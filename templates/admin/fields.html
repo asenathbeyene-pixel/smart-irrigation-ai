@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t('menu_all_fields') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('menu_all_fields') }}</h3>
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>{{ t('col_field') }}</th><th>{{ t('col_farmer') }}</th><th>{{ t('col_location') }}</th><th>{{ t('col_size_ha') }}</th><th>{{ t('col_soil') }}</th><th>{{ t('col_crop') }}</th><th>{{ t('col_stage') }}</th></tr></thead>
+      <tbody>
+        {% for f in fields %}
+        <tr>
+          <td class="fw-semibold">{{ f.name }}</td>
+          <td>{{ f.farmer.full_name }}</td>
+          <td>{{ f.location }}</td>
+          <td>{{ f.size_hectares }}</td>
+          <td>{{ f.soil_type }}</td>
+          <td>{{ f.crop.name if f.crop else 'N/A' }}</td>
+          <td>{{ f.growth_stage }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

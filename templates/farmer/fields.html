@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ t('fields_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('fields_title') }}</h3>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('add_new_field') }}</h5>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
+        <div class="mb-2">{{ form.location.label(class="form-label") }}{{ form.location(class="form-control") }}</div>
+        <div class="mb-2">{{ form.size_hectares.label(class="form-label") }}{{ form.size_hectares(class="form-control") }}</div>
+        <div class="mb-2">{{ form.soil_type.label(class="form-label") }}{{ form.soil_type(class="form-select") }}</div>
+        <div class="mb-2">{{ form.crop_id.label(class="form-label") }}{{ form.crop_id(class="form-select") }}</div>
+        <div class="mb-2">{{ form.growth_stage.label(class="form-label") }}{{ form.growth_stage(class="form-select") }}</div>
+        <div class="mb-3">{{ form.planting_date.label(class="form-label") }}{{ form.planting_date(class="form-control", type="date") }}</div>
+        {{ form.submit(class="btn btn-agri w-100") }}
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('registered_fields') }}</h5>
+      {% if fields %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr><th>{{ t('col_name') }}</th><th>{{ t('col_location') }}</th><th>{{ t('col_size_ha') }}</th><th>{{ t('col_soil') }}</th><th>{{ t('col_crop') }}</th><th>{{ t('col_stage') }}</th><th>{{ t('col_actions') }}</th></tr>
+          </thead>
+          <tbody>
+            {% for f in fields %}
+            <tr>
+              <td class="fw-semibold">{{ f.name }}</td>
+              <td>{{ f.location }}</td>
+              <td>{{ f.size_hectares }}</td>
+              <td>{{ f.soil_type }}</td>
+              <td>{{ f.crop.name if f.crop else 'N/A' }}</td>
+              <td>{{ f.growth_stage }}</td>
+              <td>
+                <a href="{{ url_for('farmer.edit_field', field_id=f.id) }}" class="btn btn-sm btn-outline-primary">{{ t('btn_edit') }}</a>
+                <form method="POST" action="{{ url_for('farmer.delete_field', field_id=f.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this field?')">{{ t('btn_delete') }}</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-muted mb-0">{{ t('no_fields_yet') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

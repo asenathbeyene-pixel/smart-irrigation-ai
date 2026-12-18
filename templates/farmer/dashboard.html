@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}{{ t('menu_dashboard') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">{{ t('welcome') }}, {{ farmer.full_name }}</h3>
+    <small class="text-muted">{{ t('farmer_subtitle') }}</small>
+  </div>
+  <a href="{{ url_for('farmer.ai_predict') }}" class="btn btn-agri">
+    <i class="bi bi-cpu me-1"></i>{{ t('run_ai_agent') }}
+  </a>
+</div>
+
+<div class="alert alert-info py-2 mb-3">
+  <i class="bi bi-clock me-2"></i>{{ t('evap_advisory_daytime') }}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('total_fields') }}</div>
+      <div class="fs-3 fw-bold">{{ fields|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('registered_crops') }}</div>
+      <div class="fs-3 fw-bold">{{ registered_crops }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('current_soil_moisture') }}</div>
+      <div class="fs-3 fw-bold">{{ latest_soil.moisture_percent|round(1) ~ '%' if latest_soil else 'N/A' }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('latest_weather') }}</div>
+      <div class="fs-5 fw-bold">
+        {% if latest_weather %}
+          {{ latest_weather.temperature_c }}°C · {{ latest_weather.forecast_summary }}
+        {% else %}
+          N/A
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if latest_prediction %}
+<div class="card p-3 mb-4 border-success">
+  <div class="d-flex justify-content-between align-items-center">
+    <h5 class="fw-bold mb-1"><i class="bi bi-robot text-success me-2"></i>{{ t('latest_ai_rec') }}: {{ t(latest_prediction.agent_decision) }}</h5>
+    <span class="badge bg-success">{{ (latest_prediction.ml_confidence * 100)|round(1) }}% {{ t('confidence') }}</span>
+  </div>
+  <p class="mb-0 text-muted">
+    {{ t_exp(latest_prediction.explanation) }}
+  </p>
+  <small class="d-block text-info mt-2"><i class="bi bi-info-circle me-1"></i>{{ t('ai_demo_disclaimer') }}</small>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">{{ t('soil_moisture_trend') }}</h6>
+      <canvas id="moistureChart" height="160"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">{{ t('water_usage_history') }}</h6>
+      <canvas id="waterChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <h6 class="fw-bold mb-3">{{ t('upcoming_schedules') }}</h6>
+      {% if upcoming_schedules %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>{{ t('col_field') }}</th><th>{{ t('col_date') }}</th><th>{{ t('col_window') }}</th><th>{{ t('col_water_l') }}</th></tr></thead>
+            <tbody>
+              {% for s in upcoming_schedules %}
+              <tr>
+                <td>{{ s.field.name }}</td>
+                <td>{{ s.recommended_date }}</td>
+                <td>{{ s.time_window }}</td>
+                <td>{{ "{:,.0f}".format(s.estimated_water_liters) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">{{ t('no_upcoming_schedules') }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <h6 class="fw-bold mb-3">{{ t('recent_history') }}</h6>
+      {% if recent_history %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>{{ t('col_field') }}</th><th>{{ t('col_date') }}</th><th>{{ t('col_water_l') }}</th><th>{{ t('col_method') }}</th></tr></thead>
+            <tbody>
+              {% for h in recent_history %}
+              <tr>
+                <td>{{ h.field.name }}</td>
+                <td>{{ h.irrigation_date }}</td>
+                <td>{{ "{:,.0f}".format(h.water_used_liters) }}</td>
+                <td>{{ h.method }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">{{ t('no_irrigation_history') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const mLabels = {{ moisture_labels|tojson }};
+  const mValues = {{ moisture_values|tojson }};
+  new Chart(document.getElementById('moistureChart'), {
+    type: 'line',
+    data: {
+      labels: mLabels,
+      datasets: [{
+        label: {{ t('chart_soil_moisture')|tojson }},
+        data: mValues,
+        borderColor: '#1b6b3a',
+        backgroundColor: 'rgba(27, 107, 58, 0.12)',
+        fill: true,
+        tension: 0.3
+      }]
+    }
+  });
+
+  const wLabels = {{ water_labels|tojson }};
+  const wValues = {{ water_values|tojson }};
+  new Chart(document.getElementById('waterChart'), {
+    type: 'bar',
+    data: {
+      labels: wLabels,
+      datasets: [{
+        label: {{ t('chart_water_used')|tojson }},
+        data: wValues,
+        backgroundColor: '#2ea44f'
+      }]
+    }
+  });
+</script>
+{% endblock %}

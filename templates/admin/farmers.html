@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ t('menu_farmers') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('menu_farmers') }}</h3>
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>{{ t('lbl_full_name') }}</th><th>{{ t('lbl_username') }}</th><th>{{ t('lbl_email') }}</th><th>{{ t('lbl_region') }}</th><th>{{ t('menu_all_fields') }}</th><th>{{ t('col_status') }}</th><th>{{ t('col_actions') }}</th></tr></thead>
+      <tbody>
+        {% for f in farmers %}
+        <tr>
+          <td class="fw-semibold">{{ f.full_name }}</td>
+          <td>{{ f.user.username }}</td>
+          <td>{{ f.user.email }}</td>
+          <td>{{ f.region or '-' }}</td>
+          <td>{{ f.fields|length }}</td>
+          <td>
+            <span class="badge {% if f.user.is_active %}bg-success{% else %}bg-danger{% endif %}">
+              {{ t('Active') if f.user.is_active else t('Inactive') }}
+            </span>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.toggle_farmer_status', user_id=f.user.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn btn-sm btn-outline-secondary">
+                {{ t('btn_deactivate') if f.user.is_active else t('btn_activate') }}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

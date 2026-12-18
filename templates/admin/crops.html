@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('menu_crops') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('menu_crops') }}</h3>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('add_crop') }}</h5>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
+        <div class="mb-2">{{ form.optimal_moisture_min.label(class="form-label") }}{{ form.optimal_moisture_min(class="form-control") }}</div>
+        <div class="mb-2">{{ form.optimal_moisture_max.label(class="form-label") }}{{ form.optimal_moisture_max(class="form-control") }}</div>
+        <div class="mb-2">{{ form.water_need_mm_per_day.label(class="form-label") }}{{ form.water_need_mm_per_day(class="form-control") }}</div>
+        <div class="mb-2">{{ form.growth_duration_days.label(class="form-label") }}{{ form.growth_duration_days(class="form-control") }}</div>
+        <div class="mb-3">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows=2) }}</div>
+        {{ form.submit(class="btn btn-agri w-100") }}
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3">{{ t('registered_crops_list') }}</h5>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>{{ t('col_name') }}</th><th>{{ t('col_moist_range') }}</th><th>{{ t('col_water_mm') }}</th><th>{{ t('col_duration') }}</th><th>{{ t('col_actions') }}</th></tr></thead>
+          <tbody>
+            {% for c in crops %}
+            <tr>
+              <td class="fw-semibold">{{ c.name }}</td>
+              <td>{{ c.optimal_moisture_min }}% – {{ c.optimal_moisture_max }}%</td>
+              <td>{{ c.water_need_mm_per_day }}</td>
+              <td>{{ c.growth_duration_days }} {{ t('unit_days') }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('admin.delete_crop', crop_id=c.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete crop?')">{{ t('btn_delete') }}</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

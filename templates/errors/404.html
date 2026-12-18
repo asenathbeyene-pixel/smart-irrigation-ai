@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-4 text-muted fw-bold">404</h1>
+  <p class="lead">The requested page could not be found.</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-agri">Return Home</a>
+</div>
+{% endblock %}

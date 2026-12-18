@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ t('register_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h3 class="fw-bold mb-3 text-center"><i class="bi bi-person-plus text-success me-2"></i>{{ t('register_title') }}</h3>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.username.label(class="form-label") }}
+            {{ form.username(class="form-control") }}
+            {% for err in form.username.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control") }}
+            {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.full_name.label(class="form-label") }}
+            {{ form.full_name(class="form-control") }}
+            {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.phone.label(class="form-label") }}
+            {{ form.phone(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.region.label(class="form-label") }}
+            {{ form.region(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.experience_years.label(class="form-label") }}
+            {{ form.experience_years(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control") }}
+            {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.confirm_password.label(class="form-label") }}
+            {{ form.confirm_password(class="form-control") }}
+            {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+        </div>
+        <div class="mt-4">
+          {{ form.submit(class="btn btn-agri w-100") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

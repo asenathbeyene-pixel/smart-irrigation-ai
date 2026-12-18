@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_dashboard_title') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{{ t('admin_dashboard_title') }}</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('total_farmers') }}</div>
+      <div class="fs-3 fw-bold">{{ total_farmers }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('total_fields') }}</div>
+      <div class="fs-3 fw-bold">{{ total_fields }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('registered_crops') }}</div>
+      <div class="fs-3 fw-bold">{{ total_crops }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">{{ t('irrigation_activities') }}</div>
+      <div class="fs-3 fw-bold">{{ total_irrigations }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">{{ t('ai_rec_distribution') }} ({{ total_predictions }} {{ t('total_label') }})</h6>
+      <canvas id="aiChart" height="160"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">{{ t('ai_model_health') }}</h6>
+      <p class="small text-muted">{{ metrics.dataset_type }}</p>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><span>{{ t('accuracy') }}</span><strong>{{ (metrics.accuracy * 100)|round(1) }}%</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>{{ t('precision') }}</span><strong>{{ (metrics.precision * 100)|round(1) }}%</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>{{ t('recall') }}</span><strong>{{ (metrics.recall * 100)|round(1) }}%</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>{{ t('f1_score') }}</span><strong>{{ (metrics.f1_score * 100)|round(1) }}%</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const decisionLabels = [{% for d in decisions %}{{ t(d)|tojson }},{% endfor %}];
+  new Chart(document.getElementById('aiChart'), {
+    type: 'doughnut',
+    data: {
+      labels: decisionLabels,
+      datasets: [{
+        data: {{ decision_counts|tojson }},
+        backgroundColor: ['#1b6b3a', '#f59e0b', '#3b82f6', '#6b7280']
+      }]
+    }
+  });
+</script>
+{% endblock %}

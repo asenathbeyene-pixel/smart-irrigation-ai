@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_home') }} - {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="hero-section mb-4">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <h1 class="display-5 fw-bold mb-3">{{ t('home_hero_title') }}</h1>
+        <p class="lead mb-4">
+          {{ t('home_hero_desc') }}
+        </p>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('admin.dashboard') if current_user.is_admin else url_for('farmer.dashboard') }}" class="btn btn-light btn-lg fw-semibold">
+            <i class="bi bi-speedometer2 me-2"></i>{{ t('home_go_dashboard') }}
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg fw-semibold me-2">
+            <i class="bi bi-person-plus me-2"></i>{{ t('home_register_farmer') }}
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-box-arrow-in-right me-2"></i>{{ t('home_sign_in') }}
+          </a>
+        {% endif %}
+      </div>
+      <div class="col-lg-4 text-center d-none d-lg-block">
+        <i class="bi bi-droplet-fill" style="font-size: 7rem; opacity: 0.85;"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100 p-3">
+        <h5><i class="bi bi-moisture text-success me-2"></i>Soil & Weather Tracking</h5>
+        <p class="text-muted mb-0">Record soil moisture, temperature, humidity, and rainfall observations for each agricultural field.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 p-3">
+        <h5><i class="bi bi-cpu text-success me-2"></i>Explainable AI Agent</h5>
+        <p class="text-muted mb-0">Random Forest Classifier combined with agronomic safety rules explains every irrigation decision.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 p-3">
+        <h5><i class="bi bi-calendar-check text-success me-2"></i>Scheduling & Reports</h5>
+        <p class="text-muted mb-0">Manage recommended irrigation windows, log completed water usage, and export CSV reports.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
